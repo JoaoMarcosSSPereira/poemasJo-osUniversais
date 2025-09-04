@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitrine Poética</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --background-start: #0a0a0a;
+            --background-end: #141824;
+            --accent-color: #7b7e8d;
+            --secondary-accent: #6c5ce7;
+            --font-main: 'Inter', sans-serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: radial-gradient(circle at 10% 20%, #0a0a0a 0%, #1a1a2e 90%);
+            color: #e5e5e5;
+            cursor: none;
+        }
+
+        .font-display {
+            font-family: var(--font-display);
+        }
+        
+        /* Estilo da barra de rolagem */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--accent-color);
+            border-radius: 10px;
+            border: 2px solid #1a1a1a;
+        }
+
+        /* Animações de transição para o modal */
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 300ms, transform 300ms; }
+        .modal-leave { opacity: 1; transform: scale(1); }
+        .modal-leave-active { opacity: 0; transform: scale(0.95); transition: opacity 300ms, transform 300ms; }
+
+        /* Estilos para o ícone de caneta (guia de rolagem) */
+        .pen-icon {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.1s ease-out;
+            opacity: 0;
+            z-index: 50;
+        }
+        .pen-icon.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="app" class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+
+        <!-- Cabeçalho -->
+        <header class="text-center mb-16">
+            <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white">Joãos Universais</h1>
+            <p class="mt-4 text-lg text-gray-400">Pseudônimos esquisitos de João Marcos Souza Pereira | 96 poemas</p>
+        </header>
+
+        <!-- Barra de Pesquisa e Filtros por Tema -->
+        <div class="flex flex-col sm:flex-row items-center justify-center mb-12 gap-4">
+            <div class="relative w-full sm:w-1/2">
+                <input type="text" id="search-input" placeholder="Pesquisar poemas..." class="w-full bg-white/5 border border-white/10 rounded-full py-3 px-6 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-4 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Índice de Palavras-Chave -->
+        <div class="flex flex-col items-center justify-center mb-12 gap-4">
+            <h3 class="text-xl text-gray-400 mb-4">Explore por Palavras-Chave</h3>
+            <div id="word-index" class="flex flex-wrap justify-center gap-2">
+                <button data-word="amor" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">amor</button>
+                <button data-word="dor" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">dor</button>
+                <button data-word="vida" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">vida</button>
+                <button data-word="medo" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">medo</button>
+                <button data-word="meu" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">meu</button>
+                <button data-word="mundo" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">mundo</button>
+                <button data-word="poeta" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">poeta</button>
+                <button data-word="silêncio" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">silêncio</button>
+                <button data-word="coração" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">coração</button>
+                <button data-word="caminho" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">caminho</button>
+                <button data-word="alma" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">alma</button>
+                <button data-word="desejo" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">desejo</button>
+                <button data-word="sentir" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">sentir</button>
+                <button data-word="paz" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">paz</button>
+                <button data-word="tempo" class="tag-btn bg-white/10 text-white text-sm py-2 px-4 rounded-full hover:bg-white/20 transition-colors">tempo</button>
+            </div>
+        </div>
+
+        <!-- Grade de Poemas -->
+        <main>
+            <div id="poems-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Os cards dos poemas serão inseridos aqui pelo JavaScript -->
+            </div>
+            <div id="loading-indicator" class="hidden text-center mt-8">
+                <svg class="animate-spin h-8 w-8 text-gray-400 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+        </main>
+        
+        <!-- Rodapé -->
+        <footer class="text-center mt-20 py-8 border-t border-gray-800 text-gray-500">
+            <p>&copy; <span id="current-year"></span> João Marcos. Todos os direitos reservados.</p>
+            <p class="mt-2 text-sm">
+                <a href="mailto:joaomarcossouzapereira942@gmail.com" class="hover:text-white transition-colors">joaomarcossouzapereira942@gmail.com</a>
+                <span class="mx-2">|</span>
+                <a href="https://wa.me/5535999706921" target="_blank" class="hover:text-white transition-colors">(35) 99970-6921</a>
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Modal para LER o poema -->
+    <div id="poem-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-80 backdrop-blur-sm hidden">
+        <div id="modal-content" class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col relative p-8 sm:p-12 modal-enter">
+            <button class="close-modal-btn absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div class="flex-grow overflow-y-auto">
+                <h2 id="modal-title" class="font-display text-3xl sm:text-4xl font-bold text-white mb-6"></h2>
+                <div id="modal-body" class="text-gray-300 text-lg leading-relaxed whitespace-pre-line"></div>
+            </div>
+            <div id="modal-actions" class="flex-shrink-0 pt-6 mt-6 border-t border-white/10 flex justify-end gap-4">
+                <!-- Botões de ação serão inseridos aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Guia de Rolagem Personalizado (Círculo) -->
+    <div id="pen-icon" class="pen-icon text-gray-400">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="20" cy="20" r="16"/>
+        </svg>
+    </div>
+
+    <script>
+        const allPoems = [
+            // Poemas de João Gerais do livro "Nem no porém, nem no porvir"
+            { title: "amor à esquife", author: "João Gerais", content: "Vileza,\nVilipêndio\nVitupério!\n\nMeu cadáver escreve...\nVitupério\nVilipêndio\nVileza!\n\nMeu cadáver escreve...\n\nMorro de medo do medo\nMorro de dor do medo\nMorro...\n\nMorro de amor do medo...\n\nMorro de dor pelo amor...\n\nMorro de medo do amor...\n\nMorro da dor do amor...\n\nQuanta agonia na incerteza!\nDesalinha órbitas...\n\nReduz sonhos...\n\nCria formas...\n\nModifica essências...\n\nTranstorna mundos...\n\nLesa as pátrias...\n\nMorro de morte mesmo", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "o que machuca, memoriza!", author: "João Gerais", content: "Das desventuras maiores\n\nSoa e destoa\n\nO tom da certeza...\n\nCerteza que toca e comove\n\nque orienta e reluz\n\nMais que comove, machuca!\n\nNo caminho de paz e bem\n\nSolto os cães estrada a fora\n\nMais do que um caminho infinito\n\né o caminhante encorajado\n\nsabendo que suas pernas acabam\n\nque seus olhos ressecam\n\nque seu coração para\n\ne que mesmo assim\n\nsegue a estrada.\n\nE se machuca...\n\nMeu bem, se machuca,\n\nMemoriza!\n\nSe machuca é memorável!\n\nSe machuca é...", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "deglutidor de alegrias", author: "João Gerais", content: "tal qual um homem que chora\na partida de sua esposa\nou do pai que sem rumo\nprocura o filho no mundo\n\nsou eu no meu interior\n\nem dizeres infinitos\n\nde prosa e poesia\n\nque condizem com essa súbita vontade\nde partir\n\nmísero humano,\npatético e cansativo,\npara onde vai esse desejo\ntão grande e pesado\nde ser feliz a qualquer custo?\n\ncanso e engasgo pelas manhãs\n\nabanado pelo vento do mar\nque me traz memórias pesadas\nsempre de momentos felizes...\n\ndirei eu?\n\nporque não?\n\nmais quem?\n\nqual vida se fixa no chão\n\nsenão e tão somente\n\ndas plantas e das minhocas?\n\nPoderia ser diferente?\n\nainda não saberia...\n\nmas que outro humano tem afetos a\nesbanjar\n\ncujo amor pode curar\n\nsem danos colaterais?", theme: "tristeza", book: "Nem no porém, nem no porvir" },
+            { title: "Quando eu chego eu choro é sangue", author: "João Gerais", content: "Eu rasgo a alma no choro\nEu afogo a mágoa mesmo\nCuja tal existe para tanto\nEu rasgo a alma do choro\nEu raleio minhas hemácias\nCujas quais vaporeiam pelos poros\nNada mais digno, nada mais sublime\nIndignidades formadas em minhas\nacrópoles\nLiquefazem chão a dentro....\nEstilhaços de meu coração de vidro\n\nAinda pulsantes\n\nRefletem o calor do sol\n\nE me aquece no fundo do poço\n\nNão que eu não possa sair de lá\nJamais que o frio me incomode\nMais porque é manhã\n\nE o primeiro desejo meu\n\nÉ ouvir o primeiro pássaro\n\nNo primeiro raio de sol\nFazer seu primeiro canto\n\nOnde ouvirei seu nome\n\nComo ouvia quando acordávamos\n\nAinda em nossa lua de mel.", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "Canto ao pedaços de mim", author: "João Gerais", content: "Hiato é tom mais belo\nNota mais sensível\nSilêncio melhor\nQue um poeta pode achar\nDesse jeito e com carinho\nEle explora a anatomia\nCom dizeres tão calientes\nSão dizeres tão reais!\n\nQue amores que são esses,\nQue ao nascerem, não são mais?\nQue notícias tão mesquinhas\nQue ao surgirem causam caos\nQue promessas tão vazias\nEstraçalham minha memória\nDe bom jovem, bom rapaz\nQue divina eucaristia isso me trás!", theme: "sentimentos", book: "Nem no porém, nem no porvir" },
+            { title: "Tesouros", author: "João Gerais", content: "Sussurros do cotidiano\n\nSão meus algozes leais\n\nDesejos frustrados e comuns\nDe pessoas de bem\n\nSão as âncoras do meu tédio\n\nOuço o burburinho\n\nE reluto\n\nPessoas felizes não lutam\n\nPessoas felizes se escondem\n\nNão era bom o que inventara\n\nEra raro e era mal\n\nNão era mal tanto assim\n\nEra mais de uma Era a frente\n\nNão que era ela, Eva, a criadora\n\nMas que era a cobra bem capaz\n\nQue a vida está além\n\nComo muda o mundo todo\n\nComo vê sem doce voz\n\nO prazer que o pecado trás\n\nQue pecado, pois, seria?\n\nSe, se Eva não podia, só podia ser assim?\n\nSe fosse tudo programado,\n\nEra regra o maldito fim?", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Química nobre", author: "João Gerais", content: "Eu queria estar abaixo da sua epiderme\n\nMais fundo de onde é superficial\n\nMais dentro que o próprio pelo\n\nMais sensível que a própria pele\n\nSem estar grudento\n\nNem ser corpo estranho\n\nQuero estar correndo\n\nNos seu vazio atômico\n\nMeu corpo correndo em seu corpo\n\nNão com a gente sendo um só\n\nSão vivas duas substância\n\nQuase como duas sinapses\n\nPor matéria e de essências,\n\nA nossa majestosa química\n\nFaz de nós elementos tão preciosos\n\nQue apenas podemos correr lado a lado..", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Dédalo em órbita", author: "João Gerais", content: "Enlouquecido\n\nCorreu para fora e gritou\n\nAos inferno no mais profundo abissal\n\nQue seria tão melhor amnésia\n\nTão mais bom o divórcio interno\n\nDas memórias\n\nSem vínculos de significância\n\nAmoral\n\nCarregar, pois, do inferno\n\nAs memórias e a Perdiz\n\nInventar nem mais uma coisa\n\nSe só se pode abrir mão de sua pele...\n\nPara planejar sua liberdade\n\nEm criações tão mais belas\nE puras.\n\nMas enlouquecido estava\n\nJá que no inferno\n\nNo mais profundo abissal\n\nTão bom seria na verdade e\n\nmais prudente\n\nCalcificar os pensamentos dali,\n\nDo esgoto do purgatório\n\nDa alma.", theme: "sentimentos", book: "Nem no porém, nem no porvir" },
+            { title: "Sanções selvagens ficam cegos...", author: "João Gerais", content: "Mata o leão e come o mel\n\nSeja rude e bastião\n\nViva em silêncio sem razão\n\nMas ao falar não se faça réu\n\nDe que adianta tanta beleza\nSe por acaso num cortejo\nInesperado em desejo\nDemonstrar toda vileza?\n\nMais que nada, por menor\n\nAmarra isso no peito!\n\nEscute sem dó...", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Identidade", author: "João Gerais", content: "Todo poeta é igual\nPorque todo poeta é gente\n\nQue se transforma\n\nQue se sujeita\n\nPois poeta já é\n\nQuem sabe ouvir o silêncio\n\nQuem mergulha sem olhar pra trás\nPulando pra dentro de si\n\nTodo poeta é igual\n\nJá que todo poeta se engana\n\nMeu Deus, sou bobo da corte\n\nTodo poeta já enlouqueceu\n\nÀ vista o sincericida da dor\n\nAfogue em seu próprio leito!\n\nAcaba que só come o pó...", theme: "identidade", book: "Nem no porém, nem no porvir" },
+            { title: "Triste fim de um quarto em quaresma", author: "João Gerais", content: "\"Eu fui gente e tombei gente\"\n\nQue teimoso e sem parente\nSão suas últimas memórias antes de ir pelas\nportas da frente!\n\nMeu Brasil, meu senhor\n\nÀs botas do comendador\n\nMeu Brasil? Meu senhor?\n\nCorta a corda, meu doutor!\n\nEm jejum e decadente,\n\nSem força para por bala no dente\n\nLembra de suas façanhas como tenente\n\nSem força para atirar com uma\n\narma sem pente!\n\nEm sua glória era o resplendor\n\nMalditos contraventores, são o horror!\n\nDo meu país serei protetor!", theme: "guerra", book: "Nem no porém, nem no porvir" },
+            { title: "É boa a dor de amor", author: "João Gerais", content: "Desliza inconveniente tão célere\nQue tão pouco posso correr\n\nO amor aquece antes de nascer\nFantasia quente ao sexo célebre\n\nNem é amor nessa hora\n\nPaixão apenas no forno\n\nEscorre ao sangue, é o adorno!\n\nO gozo por todo o corpo...\n\nQue fogo mais catalizador\n\nQue poderia ser mais forte\n\nQue a própria chama do amor?\n\nQual, mais sensível ao penetrar, é a dor\n\nPara poder representar mais boa sorte\n\nQue dores feitas de amor?\n\nAcredita e suporta o mundo\nTodo poeta já sabe\n\nQue é o que é vida vibra...\n\nO que é que a vida cobra..\n\nIgnora e permanece em pé\n\nTodo poeta já sabe\n\nQue a vida brilha...\n\nQue a vida borra...", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Éden", author: "João Gerais", content: "Dentro daquilo que vive fora\n\nE que sem pronome\n\nJá se apresenta nas santinhas...\n\nEntre os padres e as freiras,\n\nBem dito e pouco visto.\n\nDos poetas, muito visto e\n\nPoucas regras\n\nAos mais súditos,\n\nMuito riso e pouco fruto!\n\nAos mais mansos,\n\nMuita erva e poucas feras!\n\nSe dentro daquilo\n\nQue vive dentro\n\nQuando senta\n\nSente tudo\n\nSe sente bem\n\nSe tá por dentro\n\nE tudo pode\n\nÉ bem vindo ao céu!", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "não vivo, nem amo sozinho", author: "João Gerais", content: "Em pilares que não me sustentam\n\nEu me sustenho.\n\nMais do que me equilibro\n\nPois a ponto de cair\n\nVivo o domínio!\n\nO cabelo de baixo da pele\n\nMais que cabelo é um arco íris\n\nNas nuvens das escamas\n\nIlude a menina, coitada!\n\nCaindo no baile e no morro\n\nCantando os dizeres do adeus\n\nNão reivindique argumentos\n\nAo dirimir meus momentos\n\nMinhas infâncias ainda perduram\n\nNão me afogue\n\nSe sua mula tem cabeça!\n\nMinhas peles eu troco constante\n\nNos maiores imbróglios da vida\n\nNem Medusa, tão pouco Atenas\n\nMais humano,\n\nCoitado sou eu.", theme: "solidão", book: "Nem no porém, nem no porvir" },
+            { title: "Bastaria o agora", author: "João Gerais", content: "Que palavra é essa tão esquisita?\n\nsem diferença\n\nem nenhum modo\n\ndo que é vida\n\nporque dilui-se na vasilha\n\ntal palavra\n\nque eu não vejo\n\noutra coisa a não ser isso\n\nnos contornose\n\nintenções\n\né o amor igual a vida\n\nquando a vida\n\nse arreganha\n\ne se entrega para\n\noutro corpo\n\nbastaria ao medo\n\num sorriso pungente\n\ndo mais nobre olhar\n\nno mais belo lugar\n\nnem mais belo o lugar\n\nprecisava ser\n\nbastaria ao menos\n\num surgir amável\n\ndo seu cheiro\n\nmais ainda, poderia\n\nnada mais..\n\nBastaria o agora bastar...\n\npoderia..\n\nassim eu amaria sem dor.", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Zumbi das biqueiras!", author: "João Gerais", content: "Toda quebrada tem nome de santo\n\nEscorre o sangue no ponto\n\nDesce mais sempre quando é pedreira\nZumbi das biqueiras!\n\nCredo, que segundo\n\nVejo aos montes pulando os muros\n\nO pipoco faz a cadência da madrugada\n\nE o bebê cochila em paz\n\nZumbi das biqueiras!\n\nDá me um trago ou\n\nTe mando pro céu!\n\nQue triste viver assim!\n\nNão ama a vida\n\nE parou de pensar...\n\nEngoliu o tempo\n\nE vai engasgar!\n\nDesencontro\n\nO momento mais cruel\n\nTece armaduras no meu peito\n\ninfiel! Maldito sujeito!\n\nDá-me um trago,\n\nEu não amo a vida", theme: "sociedade", book: "Nem no porém, nem no porvir" },
+            { title: "Brincar de grécia", author: "João Gerais", content: "O mundo é como é,\n\nComo ele pode não sê-lo?\n\nComo não sendo o mundo o que ele é\n\nEle não tornaria a ser o que era?\n\nComo é não ser o que se é?\n\nEu, sou o que sou,\n\nComo poderia ser\n\nO que não deveria ser\n\nDo eu, não sendo, se já sou?\n\nTão bonita solução?\n\nSe é ela todos os destinos\n\nSe é para vida só tamanha servidão?\n\nEis o silencio do choro\n\nAté quando João?\n\nAté quando?\n\nEis o silêncio nos céus\n\nEssa é a graça do Senhor\n\nEssa é a brincadeira dos gregos\n\nComo pode ser assim?\n\nSimplesmente Deus...\n\nEis mais um suspiro meu\n\nAté quando Deus?\n\nAté quando suspirarei?\n\nComo pode ser a morte", theme: "existência", book: "Nem no porém, nem no porvir" },
+            { title: "Anteposto", author: "João Gerais", content: "Mas não é mais o céu\n\nSeu caminho tão viril?\n\nNão é fonte de poder\n\nTeus planos de sonhar\n\nPara um dia contemplar\n\nTeu próprio manto vil?\n\nEspanta o frio de uma vez\n\nFaz do calor seu debate filosófico\n\nCompreende apenas mais um amor\n\nE vê se alcança a libertação\n\nDos grandes moinhos de vento\n\nOu até mesmo de um porão\n\nMas e o porém?\n\nDe onde vem dor tão aquém\n\nSe nos trilhos do além\n\nÉ que encomendei minha alma?\n\nMas e no entanto?\n\nSe por toda via eu passei\n\nRasgando-me inteiro e amei\n\nComo posso no fim ser rei?", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Storytelling", author: "João Gerais", content: "Credo em cruz\n\nArremate-me daqui!\n\nSinto dores no peito e na face\n\nSou esquisisto e solitário\n\nNão tenho mulher,\n\nNão tenho amigos,\n\nCredo em Cruz!\n\nAinda tenho a ética!\n\nDinheiro vago\n\nAs mulheres vendem os seus corpos\n\nOs homens adoram comprar\n\nVirou o sexo pago\n\nOnde é que o amor vai morar?\n\nTem a casa vermelha, a amarela e a em\n\nconstrução\n\nTem a cama e tem o chão\n\nMas em todo esse dinheiro\n\nQuanto sobra pra comprar o pão?\n\nNinguém mais reclama\n\nIsso já é coisa do passado!\n\nQuero dizer: isso dá moral!\n\nA onda agora é ser certinho!\n\nSer ou não ser moral?\n\nEticamente, isso nem deveria ser questão\n\nCredo em Cruz!\n\n...\n\nVão fazer storytelling para mim!\n\nAi que dor!", theme: "sociedade", book: "Nem no porém, nem no porvir" },
+            { title: "Colheitas", author: "João Gerais", content: "Pisei no espinho\n\nDoeu o pé\n\nProcurava\n\nrosas\n\nProcurava amor..\n\nPisei no espinho\n\nDoeu o pé\n\nProcurava o amor\n\nEncontrei a dor\n\nPisei no espinho\n\nDoeu o pé\n\nO amor já não era norte\n\nSentia a dor\n\nPisei no espinho\n\nOlhei pro pé\n\nFechei a boca\n\nPrecisava andar", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "Desmatar", author: "João Gerais", content: "Amei a mim\n\nE me perdi\n\nReencontrei\n\nEm ti\n\nO que em mim\n\nJá não era e nem poderia ser\n\nMas ainda assim amei mais a mim\n\nE novamente me perdi\n\nOnde te amaria?\n\nOnde eu estaria?\n\nQuem seria o que eu sou\n\nNão sendo e sendo\n\nSimplesmente o que sou?\n\nQue infindável guerra\n\nSobre o que sou!", theme: "identidade", book: "Nem no porém, nem no porvir" },
+            { title: "Aos seus pés", author: "João Gerais", content: "Quero sentir as curvas\ndos laços dos seus pés\nPara me prender nas\nnuvens dos seus passos\nQuando eu for seu amor,\nquando for o que faço\nO que não for seus passos, então;\nQue não for, não será, nem verá meu maior\ndesejo\nPois não vai ser seus passos\nNo que eu escolho como caminho do amor", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Petição", author: "João Gerais", content: "Mais do que tarde\n\nMais do que nada\n\nMais do que a mim\n\nTudo isso era eu\n\nTudo era apenas o meu pecado\n\nMinha poiésis era refugo\n\nMais do que eu\n\nEra um ego impiedoso\n\nEsse demônio doeu\n\nEsse demônio era eu\n\nTão cedo sai de tua presença\n\nE tão tarde retornei\n\nMais desse pecados eu provarei\n\nPorque minha santidade também é refugo\n\nE o meu eu é fariseu\n\nMas me encontraste\n\nSei que ardeste meus olhos e corações\n\nE agora desejo matar por ti\n\nSomente e tao somente\n\nO que não é em mim\n\nAquilo que preciso ser para ti.\n\nO mal ainda anda comigo\n\nMas mal ele não me faz\n\nJá que em Jesus,\n\nResido em paz\n\nOnde tu me sustenta\n\nE és maior do que os meus \"ais\"\n\nReceba minha oração.", theme: "espiritualidade", book: "Nem no porém, nem no porvir" },
+            { title: "O menino-dor", author: "João Gerais", content: "Existe um treliça\n\nEntre o que quero\n\nE que sugiro\n\nExiste, sim\n\nEssa treliça\n\nUm ponto vermelho\n\nUm ponto azul\n\nInfinitas redundâncias\n\nTem um espaço vazio\nEntre essa treliça\n\nE o seu ouvido\n\nTem essa dor\n\nEu sei que tem essa dor\n\nExiste esse nó\n\nEssa resistência\n\nExiste esse menino-dor\n\nEu sei que ela existe\n\nExiste essa treliça\n\nExiste esse ponto\n\nExiste.", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "Independência ou sorte", author: "João Gerais", content: "No mito de Édipo,\n\nFurei meus olhos\n\nMatei minha matrix\n\nObtive o medo\n\nNo mito de Sísifo,\n\nEu encontrei o trabalho\n\nA pena de um mundo\n\nA pena de um Deus\n\nNa história de Sansão,\n\nEu fiquei cego\n\nEu fiquei cego\n\nMas segurei colunas\n\nMas segurei colunas\n\nE no tempo de crise?\n\nQue não for, não será, nem verá meu maior\n\ndesejo\n\nPois não vai ser seus passos\n\nNo que eu escolho como caminho do amor", theme: "existência", book: "Nem no porém, nem no porvir" },
+            { title: "Trovadores e provadores", author: "João Gerais", content: "Ouço os mares dançarem sob os lombos do sol\n\nNão poderia errar minha fantasia sublime de\n colher frutos em pés alheios\n\nFala mais alto e late nos palacetes do seu\n humor\n\nE corre ao meio dia e a tarde para voltar pro\n\nseu murado ego irrisório\n\nAjoelha bebê e diz: Deus é meu, meu Jesus,\n\nDeus é meu.\n\nQue de boa sorte se revestia\n\nporque lhe diria Meu Deus, que Jesus é mais\n\nvelho? Aquele tem o pai, eu vi ele vivo,\n\nnasceu num barro de chão.\n\nMas Maria, Maria quentinha, seu Deus não é\n mais seu coral?\n\nDiabo, diabo baixinho, porque falas entre os\n dedos e os seus dentes são medo e mal?", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Das guerras dos reis cativos....", author: "João Gerais", content: "Achei que era meu pai o que mais mandava\n Má sorte era a dele; o que mais obedecia!\n Perguntei-o sobre tamanha afronta\n\nSe nossa família era mais nobre, se nossa\n família era a real\n\nPobre, pai, me respondeu\n\nPerceptível! Vou começar uma guerra...\n\nSe mandou pátio afora,\n\nRainha e reino largar\n\nEm súdito ao querido filho.\n\nPosso morrer em paz\n\nMas sem descanso\n\nMinha alma reluta\n\nTalvez você viva o inferno\n\nMas eu sei que posso morrer em paz\n\nNão por estar vivendo o inferno\n\nMas por estar em guerra\n\nContra minha própria mentira\n\nLouco!\n\nDeus me fez louco!\n\nObrigado loucura divina!", theme: "guerra", book: "Nem no porém, nem no porvir" },
+            { title: "Para salvação só tem alma", author: "João Gerais", content: "Sei que você não pode saber o que eu sinto,\n\nE nem eu o que você sente,\n\nMas de alguma maneira\n\nNós dois nos amamos\n\nE não é a razão que nos controla,\n\nNem a ciência que nos explica,\n\nÉ a alma,\n\nÉ a alma que sabe\n\nÉ a alma que ama.\n\nE a alma não tem corpo,\n\nNão tem rosto,\n\nNão tem tempo,\n\nNão tem nome,\n\nNão tem vida,\n\nNão tem nada que a prenda.\n\nÉ a alma que sabe\n\nÉ a alma que ama.\n\nE a alma não tem corpo,\n\nNão tem rosto,\n\nNão tem tempo,\n\nNão tem nome,\n\nNão tem vida,\n\nNão tem nada que a prenda.\n\nÉ a alma que sabe\n\nÉ a alma que ama.", theme: "espiritualidade", book: "Nem no porém, nem no porvir" },
+            { title: "Cacófato", author: "João Gerais", content: "Meu anti-império\n\nNem hedonista,\n\nNem helenista\n\nMeio anarquista\n\nQue rude marca\n\nElenca a dor\n\nSuscita o cru\n\nAnda sem fogo,\n\nsem fogão\n\nBaixa antitese\n\nPouca noção\n\nQue desalojo!\n\nMaldito sicário\n\nMeu próprio eu!", theme: "identidade", book: "Nem no porém, nem no porvir" },
+            { title: "Sem censo", author: "João Gerais", content: "Sem senso,\n\nSentido\n\nMagoado e ferido\n\nEsquecido\n\nMofado\n\nSem tempo,\n\nTranquilo\n\nNa rua, um rato\n\nNa mesa sem prato\n\nA lata de lixo e um saco\n\nSofrido,\n\nPerdido,\n\nMaltratado e maltrapilho\n\nMulambo\n\nCachaça como água\n\nE a voz como escambo\n\nCoitado\n\nParado e andando\n\nExcluído", theme: "tristeza", book: "Nem no porém, nem no porvir" },
+            { title: "À la carte", author: "João Gerais", content: "Só não morde,\n\nNem mata\n\nDesejo sem dó\n\nQuase uma cadela de alguém\n\nA procura de adrenalina\n Desejo infiel.\n\nDesejo amargo sem dó\n\nAperta meu peito pequeno\n\nPõe o dedo lá dentro\n\nE deixa escorrer invisível\n\nAquilo que movimenta\n\nSabe do bem e do mal\n\nMais ainda sabe da pulsão\n\nSabe nada do coração\n\nMas sabe da vida\n\nBeija então\n\nO que escarra e cospe\n\nDeixa o que escorre\n\nEnforca e enfatiza\n\nPode bater por ter poder\n\nMolha a cama\n\nE escancara a porta\n\nVai atrás\n\nMais forte", theme: "desejo", book: "Nem no porém, nem no porvir" },
+            { title: "A vida não passa de uma história", author: "João Gerais", content: "Como eu relato a vida\n\nNuma poesia\n\n(Não é uma dúvida)\n\nComo e brinco com as palavras\n\nEu ralei no sol\n\nE sequei com os olhos\n\nEu deixei difusa a mensagem\n\n(Não é uma brincadeira)\n\nComo e relato a vida\n\nE fumo.", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "A vida vale um real", author: "João Gerais", content: "São dez horas da noite\n\nEstou deitado sem sono\n\nSem sonho e sem sombra de dúvida\n\nHá vida apesar dos pesares\n\nÉ pesada, mas é vida\n\nE por ser vida, é real\n\nNão tão desvalorizada\n\nÉ apenas cheia de obstáculos", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Com dúvida, ao lado sofrível do céu.", author: "João Gerais", content: "Porque não..\n\nPorque ainda quero testemunhar a falência do\n zodíaco ao prever o meu desengano na janela,\n ao me presentear com frases sobre como eu\n amo.\n\nCom a cara nas estrelas\n\nDebaixo das nuvens\n\nMe encontro preso\n\nAmarrado numa teia de pensamentos...\n\nPorque parece mais fácil escolher a liberdade\n de me punir por você,\n\nAcreditando que posso te chamar de erro.\n Quando quem se afogou em fantasias fui eu....\n Das quais brotava ainda mais apego, na sua\n saudade e no seu desprezo....\n\nPorque não posso me libertar,\n\nOu me liberar,\n\nDesse furdunço infernal que paira sobre o\n desejo de se amar correto.\n\nPorque?\n\nPorque o que me apresentam de amor é tão\n algébrico e inflexível, que eu, no momento do\n \"oi\", já sofro a hora do fim\n\n(Será que há culpados demais ou é necessário\n um terceiro elemento?)", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Maiêutica de bordel", author: "João Gerais", content: "Fez se luz\n\nNo mundo escuro\n\nDo espírito da noite\n\nAmanhece o dia no\n\nPeito do pé e na sola\n\nOnde é obrigado a correr\n\nO sujeito dono de si\n\nPara mais dentro daquilo\nQue chama...\n\nQue pega fogo na alma e\nAcende a dúvida do fim\n\nCapaz de enfrentar a morte\n\nDa metáfora já nascida\n\nTão profunda quanto\n\nO quântico e o metafísico\n\nTão antigo quanto o amor\n\nAntes mesmo dele ser...\n\nAntes mesmo de nascer o sorriso\n\nnós já sabíamos que a felicidade ia se\n encontrar através dos olhos\n\nO beijo não beijado, o beijo\nChegando e a gente sentindo\nPor dentro\n\nComo um poeta saber escrever\n\nComo quem sabe o poder da linguagem in vitro\n\nPara além do bem e do mal\n\nCom alguém para dividir.\n\n(E pra linguar)", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Beijo de córtex", author: "João Gerais", content: "Eu soube que foi você\n\nPorque o fôlego escapou...\n\nE eu tive que bater na lona\n\nAntes do soar do juiz\n\nJá que a gente não se julga\n\nE nosso esforço é leve, sem soar\n\nQuando \"foi\" já não era porque\n\n\"Já era\" o que se deu a fazer\n\n\"sem trabalho\"\n\nÉ o poder de sonhar...\n\nA gente acorda naturais,\n\nOlho arregala;\n\nA mão força intimidade\n\nNão se faz nada além...\n\nDe sentir\n\nE sentir até acabar\n\nO fogo do casal\n\nNosso quarto dança o baile\n\nPorque quem tá de fora\n\nnão entende nada\n\nSobre a mensagem\n\nQue a gente troca pelos olhos", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "Aquário", author: "João Gerais", content: "Tinha cara de amor,\n\nCheiro de amor\n\njeito de amor\n\nForma de amor\n\nSó se via e se falava de amor\n\nDois amantes\n\nAcorda no meio da noite\n\nLembrando do nosso amor\n\nFala com seus travesseiros\n\nRepita aquela cena em sua cabeça\n\nPode me dar seu coração\n\nQue eu deixo você morar no meu peito\n\nMas tudo era novo pra ele\n\nQue não tava acostumado\n\nEm sentir essa loucura de perto", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "A lição que eu aprendi", author: "João Gerais", content: "Eu vou poupar nossa história\n Por morrer de vergonha de mim\n Já que eu não me perdoo\n Por perder alguém como você\n\nEu vou poupar nossa história\n Porque eu quero te esquecer\n Eu só vou escrever esse poema\n Para não te mandar mensagem\n\nEu vou poupar esse poema\n\nE escrever uma história sem nome\n Para que qualquer apaixonado saiba\n Dos perigos da paixão desinibida\n\nNunca mais eu falo seu nome\n Nem sequer da sua história\n Eu vou poupar nossa história\n Porque ela foi muito mais minha\n Do que nossa.", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "Você não é todo mundo?", author: "João Gerais", content: "Faz o que todo mundo manda\n\nPor falar em desejo?\n\nFaz o que todo mundo faz\n\nFaz para todo mundo\n\nPor falar em o que todo mundo pensa?\n\nFaz o que todo mundo quer...\n\nEu sou o que todo mundo é?\n\nO que faz todo mundo?\n\nO mundo todo...\n\nO mundo todo faz o mundo?\n\nOu o mundo todo\n\nNem todo mundo conhece?\n\nO que todo mundo quer?\n\nO que todo mundo compra...\n\nO que todo mundo veste.\n\nO que eu sinto,\n\nTodo mundo sente?\n\nPorque eu quero todo mundo\n\nPor que todo mundo?\n\nPor quê eu, mundo.", theme: "identidade", book: "Nem no porém, nem no porvir" },
+            { title: "Esvaziamento ensimesmado", author: "João Gerais", content: "Escrever até esvaziar a cabeça\n\nImpossível!\n\nE eu sou lá de prever possibilidades?\n Jamais! Sou poeta!\n\nEu sou o impossível!\n\nAo retornar pra minha casa\n\n(Alegre e em paz)\n\nPela segunda vez\n\nJá não era mais o mesmo\n\nEra um vaso quebrado\n\nEra pena, madeira e palha\n\nServia como elemento\n\nA causas incendiárias\n\nMas aprendi a renascer das cinzas\n\nQuantas vezes fossem necessárias...", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Desafeto", author: "João Gerais", content: "Ora, olhe mais uma vez\n\nÉ o não do amor a minha porta\n\nÉ o sim meia boca\n\nO seu sim quando te convém\n\nO seu não quando se cansa\n\nAgora eu que te digo, amor\n\nNão tens mais morada em mim\n\nNão te quero, amiga colorida\n\nNão te quero mais, amor.\n\nAprendi o apreço pela minha solidão.", theme: "solidão", book: "Nem no porém, nem no porvir" },
+            { title: "Velho Caderno Cadáver", author: "João Gerais", content: "Até hoje os espíritos\n\nsopram nos meus ouvidos\n\no seu nome\n\nQue diacho!\n\nEsses espíritos não me deixam dormir!\n\nSofismos infindáveis consolações\n\nSão os cálidos e superficiais\n Mecanismos de controle de desejos\n\nAventura-se o ego mais capaz\n\nMesmo que ele não se reconheça\n\nSempre encontrará o espelho\n\nMesmo que de voltas aos 4 cantos dos 4 mundos\n\nÉ sempre o mesmo espelho seu resultado", theme: "existência", book: "Nem no porém, nem no porvir" },
+            { title: "Antônimo do sinônimo ao contrário", author: "João Gerais", content: "Amor,\n\nAmor,\n\nAmor!\n\nEu sou você\n\nEu sou o seu nome\n\nEu sou o seu\n\nEu sou o que não sou\n\nEu sou o que não sou\n\nEu sou o que não sou", theme: "identidade", book: "Nem no porém, nem no porvir" },
+            { title: "Olha o amor!", author: "João Gerais", content: "Que careta!\n\nEle fala miúdo\n\nEle sente um pouquinho\n\nMas que absurdo!\n\nÉ o amor!", theme: "amor", book: "Nem no porém, nem no porvir" },
+            { title: "O que é isso?", author: "João Gerais", content: "Sabe, isso que eu falo\n\nIsso que ninguém vê\n\nIsso que ninguém sabe\n\nSabe o que é isso?\n\nIsso que todo mundo sente\n\nIsso que nos devora\n\nMeu Deus!\n\no que é isso?\n\nEu quero saber sobre isso\n\nPara que, meu Deus,\n\nO Senhor fez isso!", theme: "espiritualidade", book: "Nem no porém, nem no porvir" },
+            { title: "Licor de ansiedade", author: "João Gerais", content: "Amargor do sabor da incerteza\n\nAcende uma nova prece\n\nTece soluções insensíveis\n\nAfoga qualquer um\n\nAi, meu Deus, piedade!\n\nCansei de chamar seu nome\n\nQual cor é a cor da dor?\n\nQual som é o som do amor?\n\nQue encanta o poeta\n\nQue faz das suas dores,\n Canções!", theme: "sentimentos", book: "Nem no porém, nem no porvir" },
+            { title: "O macaquinho chato da angústia", author: "João Gerais", content: "Eu quero escrever para afogar\n Mas quanto mais escrevo\n\nmais seca a fonte\n\nNunca vi dor tão covarde\n\nComo um macaco que atormenta o tigre\n porque sabe que pode fugir", theme: "ansiedade", book: "Nem no porém, nem no porvir" },
+            { title: "Casa de palavras feitas", author: "João Gerais", content: "Eu moro na poesia\n\nSem lembrar dela\n\nNão moro para sempre\n\nMoro como quem não mora\n\nMorando sem deixar de morar", theme: "vida", book: "Nem no porém, nem no porvir" },
+            { title: "Dor, dorzinha, dorzinha pouquinha", author: "João Gerais", content: "Pode doer e você sentir\n\nLógico, doído mesmo\n\nA gente não sente\n\nA gente se entrega\n\nMas pode doer pouquinho\n\nA gente só não pode cair\n\nA gente ainda precisa ficar de pé", theme: "dor", book: "Nem no porém, nem no porvir" },
+            { title: "Acaba que sempre passa", author: "João Gerais", content: "Existem tempos de obscuridade\n\nTempos de luta e dor\n\nMas esses tempos\n\ncostumeiramente\n\nSão fortuitos\n\nEles são intensos\n\nEles enlouquecem\n\nMas eles acabam", theme: "esperança", book: "Nem no porém, nem no porvir" },
+            { title: "Abraça o medo", author: "João Gerais", content: "Abraça logo\n\nque ele quer\n\ncolo!", theme: "medo", book: "Nem no porém, nem no porvir" },
+            { title: "O medo não pede arrego", author: "João Gerais", content: "Eu não quero o medo meu\n\nNem tampouco o medo seu\n\nQuero arroz e feijão no prato\n\nQuero moças bonitas de salto alto\n\nMeu querer é tanto\n\nMeu querer é singelo\n\nMesmo assim eu tenho medo...", theme: "medo", book: "Nem no porém, nem no porvir" },
+            { title: "O medo", author: "João Gerais", content: "O medo não se cansa\n\nO medo não pede arrego\n\nO medo sempre diz não\n\nO medo sempre pensa para baixo\n\nO medo é cruel aos pouquinhos\n\nO medo dá palpitação\n\nO medo tem um laço certeiro\n\nO medo prende o coração\n\nAs vezes eu penso no que de pior poderia\n\nacontecer\n\nE penso que por pior que esteja a situação\n\nEu ainda serei eu\n\nE eu sou forte,\n\nEu sou criativo\n\nEu sempre sei achar a saída\n\nMesmo que seja escrevê-la", theme: "medo", book: "Nem no porém, nem no porvir" },
+            // Poemas de João de Luz do livro "Bra-si-li-ra-ros"
+            { title: "Sem horas e sem dores...", author: "João de Luz", content: "Sem horas e sem dores, bem vindos ao nosso espetáculo.\nSaravá todos os santos!\nSaúdo os irmãos com a paz de jah,\nSaúdo os irmãos com a paz de Deus!\n\nAjoelhou em nome do pai, filho e espírito!\n\nNem só de pão viverá o homem, mas do fruto do conhecimento da gênese do Éden!\n\nEu levanto para abençoar os meus dividendos\nPau no milionário e no rico que explora a minha mãe…\nPaga certinho, mas mais valia é que conta na roda\n\nNão deixa pai, mais um filho seu se perder nesse mundão véio sem porteira\n\nGuarda minha língua e solta seu verbo\nAmém!", theme: "espiritualidade", book: "Bra-si-li-ra-ros" },
+            { title: "Nóis trupica, cai e levanta", author: "João de Luz", content: "Entre trancos\nTrampos, trombos\nE barrancos\nEu me achei\nAi eu rachei.\n\nA brisa quebrada do horário perdido\nEra a vida levada de um mal resolvido\nHonorário baixo, sem mulher e sem dim dim\nEra o início de uma partida sem fim\nEu não quero pra mim essa doença que mata, tem nome e move capital de giro\n\nEu não quero palanque\nSou um pensador problema e antissocial\nSou trabalho, trabalhado e trabalhador!\nFé nos cria, fé nas cria dos cria\nFé em nóis!\n\nEles querem só a cor do verdinho\nQue dúvida cruel\nSer ou não ser?\nEis a questão\nVocê, é de quem?\nVai por quem?\nA escolha tua é tua,\nSó tua.\nVai ou racha?\n\nUm bon vivant não foge da luta\nMas também não fala fransuá\nUm bon vivant é racional\nE quer o bem nacional\n\nSou navegante de mares bravios\nAconchego e confio nos espíritos\nMeu corpo é fechado\nE minh'alma é pura!", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Bra-si-li-ra-ros", author: "João de Luz", content: "Nossa raça \nÉ mestiça\nIncontestável e humilde\nBate pandeiro, botina e boné\nSomos Brasil do Brasão\nDe igualdade\nSomos o que somos \nNinguém nos desmerece\nSomos o que saímos\nÉ vô, é vó, é vela\nSe nada, é no risca faca\nMas valendo mesmo é no var!\n(Futebol é religião)\n\nSão as joias das 5h da manhã\nQue semeiam cedo para colher a noite\nBrasileiraros\nOs brasileiros que não se intimidam\nQue batem de frente ao breu do intimato\nfracassado estamos por\naceitar sempre o mínimo\nBrasileiraros", theme: "identidade", book: "Bra-si-li-ra-ros" },
+            { title: "Os sobreviventes...", author: "João de Luz", content: "Sonham, acordam e vivem pelo sonhar sobre o poder sonhar novamente\nOs sobreviventes…\nDividem igualmente o pouco que lhes dão\nSão pobres almas partidas \nOu melhor, são as melhores peças nascidas\nPois residem e resistem sobre o pó desse chão\nQue tem gosto de cal, barro\nQue queima a pele mais melancolina\nE torna todos iguais", theme: "vida", book: "Bra-si-li-ra-ros" },
+            { title: "Desceu do medo que mora no morro.", author: "João de Luz", content: "Desceu do medo que mora no morro.\nPulou a cerca e viveu mais dez anos,\nComeu erva daninha e se circulou \nSobre o circuito enigmático \nSobre o cerne do discernir ou esquecer\nDesceu do morro onde morava o medo\nFoi a escola e pediu proteção \nA mãe, pois o pai já pra ele não tinha esperança \n\nAbençoa, pai, os que abençoam\nE revela, pai, os que se armam contra o contrário do mal…\nOuve esse oração!", theme: "medo", book: "Bra-si-li-ra-ros" },
+            { title: "Eu tenho o poder da cura", author: "João de Luz", content: "Eu tenho o poder da cura\nSou um re-médium \nSou o que sou e não carrego entulhos\nEscrevo subscrevo e reescrevo\nUso as armas que estão comigo no\nAgora\nÁgora, dos gregos aos mais capitalistas\nSe a cara pulsa, é porque jorra sangue de dentro pra fora\nE o coração pipoca \nProvoca, prejudica e repreende\nÉ o monstro do filme\nSendo filho do fim\nChamado pelo desejo de ser alguém \nE ter um nome um dia", theme: "identidade", book: "Bra-si-li-ra-ros" },
+            { title: "A pressa é inimiga", author: "João de Luz", content: "A pressa é inimiga\nE o perfeccionismo é ilusório \nSó há vida, se a vida\nFor vívida e ciclica", theme: "vida", book: "Bra-si-li-ra-ros" },
+            { title: "Me recuso, editoras", author: "João de Luz", content: "Me recuso, editoras\nAposto alto na autonomia\nNa livre hierarquia da escrita\nQuero ser maior que o mundo \nO herói \nQuero ser a boca do povo\nQuero andar nu pelas ruas\nSer cão e gato, cercado de afetos e bonbonieres,\nSer Domesticável\n e ainda possuir unhas ferozes\nLatidos altos e orelhas dispostas \nQuero falar por todos ", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "No meu mundo, cabe um coração", author: "João de Luz", content: "No meu mundo, cabe um coração\nQue impulsiona o que mora de lá", theme: "amor", book: "Bra-si-li-ra-ros" },
+            { title: "Amassa, bate, joga", author: "João de Luz", content: "Amassa, bate, joga\nPedra, fuma, risca, quebra\nQuebra, bate, dorme, acorda\nFeroz.", theme: "sentimentos", book: "Bra-si-li-ra-ros" },
+            { title: "Imparável, incansável", author: "João de Luz", content: "Imparável, incansável \nIndivisível, indizível \nBraza, Brazileiro\nPaga o pato do patrão\nTem nome, tem vida\nTem fila\nTem dito \nTem feito\nTem cura", theme: "vida", book: "Bra-si-li-ra-ros" },
+            { title: "Escrevo um livro numa sentada", author: "João de Luz", content: "Escrevo um livro numa sentada\nBato a cabeça na parede\nE as moedas não caem\nDepeno as tripas e faço o coração \nMinha moela está rouca de tanto gritar \nMeu egócio foi fervido e servido\nEm serviço de uma fome de um povo esquisito\nDe novo, de uma polvo mestiço\nSou do povo \nEstou do lado do povo\nTrabalho sem me mostrar\nFico pela capa..\nO resto eu deixo a bolar rolar…\n(Torço pros dois, mas vence quem joga melhor)", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Material reciclável", author: "João de Luz", content: "Material reciclável \nSem preferência de referência \nCabide cabível mal acabado\nPenduro roupas velhas numa guarda roupa que não tem meu nome\nUso sansung, sangue sem sunga\nJá fazem anos que não vejo a praia\nEspirro, peido e cago\nTudo pelo mesmo orifício \nTenho teto, tenho pele\nTenho tato e paladas\nMas mesmo assim, \nMe falta um sentido", theme: "existência", book: "Bra-si-li-ra-ros" },
+            { title: "Nasci poeta.", author: "João de Luz", content: "Nasci poeta.\nVim do bebedouro cheio de larvas\nLambi sal.\nRegurgitei capim \nChá verde, tudo na xepa da feira\nLembrei de um jovem Luan \nQue não era qualquer um\nEsqueci de uma Patrick Poeta\nQue vivia de pai, pão e circo\nEu era a vítima \nEra para mim aquela bala\nMas eu pulei fora,\nPois estou por dentro \nMas por dentro do que você imagina", theme: "identidade", book: "Bra-si-li-ra-ros" },
+            { title: "Inflação", author: "João de Luz", content: "Ei, \nEi, dá uma boa lida em mim\nDá uma lambida nos dedos\nSente o gostinho da mistura\nDa carne, do caldo da carne\nDa redução do caldo da carne\nVai trabalhar satisfeito \nDe mão beijada\nChega em casa e lembra,\nAntes mesmo de ligar o televisor,\nQue tem a conta do mês seguinte\nE deita pra dormir\nDe consciência, não tão limpa,\nPois guarda um corpo pesado e cansado\nDe celebrar o plantar e colher\nDo \"capital de giro\"", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Sem alumiar", author: "João de Luz", content: "Vou ao banheiro\nVolto a cama\nVou a geladeira\nEla tá ligada\nEu também \nPrazer, prótons e elétrons \nIn the game.\nEu tô de saco vazio\nDe bolso, de torso\nDe sentido\nEu tô de prontidão", theme: "existência", book: "Bra-si-li-ra-ros" },
+            { title: "Bota-fogo no mato", author: "João de Luz", content: "Bota-fogo no mato\nSéc, século e fecundo\nBota pra fora o mato\nincolor, dolor, e fininho\nenrola o mato no papel\npega, na boca, pulmão\npassa o mato pelos neurônios\nseco, século e fecundo", theme: "sentimentos", book: "Bra-si-li-ra-ros" },
+            { title: "o cal vai e amassa", author: "João de Luz", content: "o cal vai e amassa\nna massa\ndesce com breja\no cal da liga\nonde ninguém sai campeão", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "diante de Deus, somos todos da mesma forma", author: "João de Luz", content: "diante de Deus, somos todos da mesma forma\neu o vejo por reflexos de  reflexos\nela, a mãe natureza, os poderes divididos\nvem da força\ntem ayahuasca, rapé e cogu\nvai do inconsciente ao ego\ne nada deixa pra trás\ntudo é energia e matéria\ntudo é poder", theme: "espiritualidade", book: "Bra-si-li-ra-ros" },
+            { title: "escrevo pra espantar a depressão", author: "João de Luz", content: "escrevo pra espantar a depressão\nescrevo pra se conectar com os meus\n\nescrevendo eu falo com Deus\nescrevendo eu encanto os seus\n\nescrevo pra ficar consciente\nescrevo pra enxergar meus erros\n\npoeta, de profissão e oficio,\nprofeta, de vocação é dificil", theme: "sentimentos", book: "Bra-si-li-ra-ros" },
+            { title: "Seu jorge e são benetido", author: "João de Luz", content: "Seu jorge e são benetido\nPreto velho e malandro não brincam\nEu acolho os renegados \nToda falta é excesso?\nE todo excesso?\nFaz falta?", theme: "espiritualidade", book: "Bra-si-li-ra-ros" },
+            { title: "O conhecimento hipócrita", author: "João de Luz", content: "O conhecimento hipócrita\nDe quem não quer ser da elite\nMas é\nEu respeito a tradução da palavra\nDo ouvido pra dentro\nMas não peito a tradição \nDe respeitar minha moral", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Sou desse jeito", author: "João de Luz", content: "Sou desse jeito\nVirtudes e defeitos\nSou poesia, sou canção\nEu morro, sou dissolução\nSou orgasmos, sou paixão\nSou desse jeito,\nSou poeta, sou oração\nSou sujeito, sou vivo\nSou trigo e soy joio", theme: "identidade", book: "Bra-si-li-ra-ros" },
+            { title: "Meu cérebro pensa mais rápido que meus dedos", author: "João de Luz", content: "Meu cérebro pensa mais rápido que meus dedos\nNem olho por onde escrevo\nDeixo a letra fluir pelos medos\nSou poeta de longa data\nNão comecei ontem\nVenho lhes preparar uma obra prima de mal gosto\nNão quero like, nem alvoroço\nQuero rima pobre,\nQuero empobrecer \nSalgar e dar gosto", theme: "criação", book: "Bra-si-li-ra-ros" },
+            { title: "É um êxtase", author: "João de Luz", content: "É um êxtase \nLsd\nBalinha,\nNem te quero, mal me quero\nBem traiçoeiro\nÉ o meu guarda roupa aberto", theme: "desejo", book: "Bra-si-li-ra-ros" },
+            { title: "Um atrás do outro", author: "João de Luz", content: "Um atrás do outro\nPorque um atrai o outro\nEscrevo com propriedades \nSem propriedade\nSou intelectual \nMas não intelectualizo\nPois de senso comum\nVive o bem comum\nMe rompo do rombo\nDo pombo que sou\nComo farinha na praça", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Quero deixar um legado afogado", author: "João de Luz", content: "Quero deixar um legado afogado\nQuero legar um difundo danado\nDesses que morre e deixa a cana\nDeixa a cama e deixa a fama\nDeixa a dívida e de vida\nA mulher que amou e desamparou\nQue bateu e acolheu\nComo cachorra", theme: "existência", book: "Bra-si-li-ra-ros" },
+            { title: "Da casa da minha irmã,", author: "João de Luz", content: "Da casa da minha irmã,\nAmarro um pitbull na coleira\nSou caminhoneiro e matei minha mãe\nSou da velha nova guarda\nQue daqui a pouco passa voando \nDo nunca que sempre chega", theme: "existência", book: "Bra-si-li-ra-ros" },
+            { title: "Arrego, peço arrego!", author: "João de Luz", content: "Arrego, peço arrego!", theme: "medo", book: "Bra-si-li-ra-ros" },
+            { title: "Choram no braço dos outros", author: "João de Luz", content: "Choram no braço dos outros \nA liberdade que nunca irão possuir\nConclamam uma paz armada\nE tecem as feias teias falidas do desespero\nSois vós, mais homens do que eu?\nQuereis, pois, medir o tamanho da fé?", theme: "sociedade", book: "Bra-si-li-ra-ros" },
+            { title: "Como completar a peça que falta no quebra cabeça", author: "João de Luz", content: "Como completar a peça que falta no quebra cabeça\nSe a graça do quebra cabeça\nÉ fazer dele uma foto\nComo viver a vida,\nSe a sorte é que divulga o resultado \nComo ser feliz se tudo caba?", theme: "existência", book: "Bra-si-li-ra-ros" },
+            { title: "Eu sei que eu sou um gênio", author: "João de Luz", content: "Eu sei que eu sou um gênio\nE eu sei que você não me entende\nQuem dirá o que eu escrevo\nEntão abaixa a peteca\nQue os meus olhos sangram só de pensar\nQue o seu ato de amor \nÉ irreverente e risonho\n\nEu canto pra me inspirar\nE levar pra ti a inspiração ", theme: "criação", book: "Bra-si-li-ra-ros" },
+            { title: "Não nomeio minha angústia", author: "João de Luz", content: "Não nomeio minha angústia\nNão somos tão próximos\nDigo a ela - Deita!\nEla late, late e dorme", theme: "ansiedade", book: "Bra-si-li-ra-ros" },
+            { title: "A morta morte morreu", author: "João de Luz", content: "A morta morte morreu\nTomou um susto e caiu durinha \nNão aguentou a pressão de um vivo\nVívido e vivido\nA morta morte tomou na horta\nFoi na carótida\nNas costelas e no pulmão\nA espanquei como um louco\nSonhava em ser imortal\nAgora a vida me deu vez\nSobrevivi e nasci denovo ", theme: "vida", book: "Bra-si-li-ra-ros" },
+            { title: "Sorri, menino", author: "João de Luz", content: "Sorri, menino\nSorri sem motivo\nA vibe agora é a vida sem mais\nÉ viver cem a mais\nÉ viver sem \"há mais\"\nCanetar por bel prazer\n\nSorri, menino\nQue a vida é bela p'ra cachorro \nQue de reticências a referências\nUm bom entendedor faz arte\n\nA arte nunca é plena\nArma a alma e a condena\nAo deflexo de ser eterna", theme: "vida", book: "Bra-si-li-ra-ros" },
+            // Poemas do livro "Sobre as cinzas de um cigarro"
+            { title: "Mais do mesmo", author: "João de Luz", content: "Mais do mesmo\n\nMais do mesmo\n\nMais do mesmo\n\nÉ tudo o que vejo\n\nOs poetas repetem as rimas\n\nAs meninas, seus vestidos\n\nOs compositores fazem sempre\n\na mesma nota.\n\nCantam no mesmo tom\n\nMais do mesmo\n\nMais do mesmo\n\nO mundo gira a mesma rota\n\nE as estações se subsequenciam\n\nAs mães têm seus filhos\n\nLoiros, belos e gordos\n\nQue crescem e se revoltam\n\nTudo igual\n\nTudo igual\n\nQue até passo mal\n\nE os pássaros voam para o sul\n\nRepetidamente, como sempre.\n\nNão aguento mais ler os\n\nMesmos livros dos mesmos temas\n\nOnde as princesas são salvas pelos príncipes\n\nE amam-se eternamente\n\nOs velhos morrem\n\nE se decompõem\n\nTodos se enlutam e logo passa\n\nNão há novidades\n\nNotícias incomuns\n\nNão vejo arco-íris de novas cores\n\nNem roupas inusitadas\n\nOnde estão os palhaços que outrora andavam nas ruas?\n\nMais do que é comum\n\nRepetições e repetições\n\nOs amantes que findam matrimônios\n\nE despedaçam corações\n\nE o sexo se faz igual\n\nPois não há sequer alguma puta nova na capital\n\nOs discursos dos políticos\n\nSe copiam e arrepiam do mesmo jeito\n\nE o povo continua mal\n\nA comida falta na mesa\n\nE a fome fala alto\n\nMãos ao alto!\n\nMais do mesmo\n\nMais do mesmo\n\nÉ tudo o que sinto e vejo!", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "A escatologia das rosas", author: "João de Luz", content: "Nas terras férteis\n\nCorta espaço semente miúda,\n\nBrota um caule e duas flores\n\nUma rosa vai nascer.\n\nTornar-se-á\n\nBuquê nas mãos da noiva,\n\nPerfume no corpo da puta\n\nOu coroa de espinho da cabeça de Cristo?\n\nContrastes\n\nEntre espinhos e flores\n\nBrota esverdeada planta bonita\n\nCheia de vida\n\nNo deserto,\n\nO cacto que colore a paisagem amarela\n\nEm tua exuberância resistência.\n\nCarregando dentro de si\n\nA mais bonita flor,\n\nA germinada vida em mares secos.", theme: "vida", book: "Sobre as cinzas de um cigarro" },
+            { title: "Não é da sua conta", author: "João de Luz", content: "Ninguém se importa\n\nCom a sua camiseta nova\n\nOu com seu batom feito puta.\n\nOs homens só notam\n\nO que lhes convém,\n\nPassam e olham\n\nNão se detém.\n\nE os seus cabelos,\n\nSua roupa nova,\n\nSeu par de músculos torneados\n\nFicam para trás, esquecidos\n\nDisperdidos através do além.", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "O trapezista", author: "João de Luz", content: "Caiu um trapezista lá do alto\n\nSe espedaçou no chão.\n\nVoaram braços e estourou o coração.\n\nSua viúva lamentou.\n\nA plateia ficou chocada\n\nE se apertou em emoção\n\nAfinal, por mais que o quisessem,\n\nDurante o espetáculo,\n\nVer despencar o homem\n\nComo um peso do oitavo andar,\n\nNem sempre o que queremos\n\nSe deve realizar.\n\n(os filhos do trapezista escreveram isso)", theme: "existência", book: "Sobre as cinzas de um cigarro" },
+            { title: "Sobre deuses e homens", author: "João de Luz", content: "Um homem desafiou deus\n\nPara uma luta de espadas.\n\nEnquanto de longe eu observava\n\nA batalha ser travada.\n\nO pobre humano não resistiu\n\nMorreu esquartejado.\n\nHomens desafiam homens,\n\nDeixem que os deuses se distraiam.", theme: "existência", book: "Sobre as cinzas de um cigarro" },
+            { title: "Ébrio", author: "João de Luz", content: "Ando com os olhos caídos\n\nComo quem procura um tostão\n\nPara se embriagar no fim de semana.\n\nOlho para baixo com vergonha de levantar a cabeça\n\nE ver o que a realidade me oferece:\n\nAs pessoas sendo automaticamente felizes,\n\nOs casais sendo ilusoriamente amados\n\nE eu, embriagado,\n\nEm busca de um cigarro para fumar.", theme: "tristeza", book: "Sobre as cinzas de um cigarro" },
+            { title: "Da minha janela", author: "João de Luz", content: "De minha janela, vejo o mundo.\n\nMundo leve, muita dor.\n\nDa minha janela, vejo o mundo.\n\nNas esquinas, muito amor.\n\nDa minha janela, choro.\n\nLamentando a condição de meus irmãos\n\nDa minha janela, grito.\n\nE insisto\n\nTudo para não aceitar que o mundo é\n\nAfinal, se sou poeta,\n\nÉ da minha janela que faço o mundo.", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "Bula episcopal", author: "João de Luz", content: "Nesta noite de festa,\n\nEncontro-me suficientemente amargo e\n\nPoderosamente triste para fazer um manifesto\n Onde direi sem pausa das náuseas matutinas\n E os desprazeres que se escondem por detrás\n Das cortinas dos padres, dos nobres, dos reis.\n E que desatina os meus maiores prantos\n E esses em seu ontológico dever primário\n Botam-me ao canto, a rezar pro santo.\n Constitui-me versos vexatórios, sanguinários.\n\nUm corsário.\n\nFalarei ainda,\n\nComo que quase em um ou dois evangelhos,\n\nUma epístola da vinda do advento\n\nE dos dias maus.\n\nDos conflitos que me nego a lutar,\n\nPor covardia, arrogância ou impaciência.\n\nLevarei com reverência até a praça as preces dos meus inscritos\n\nE verão nos versos desses manuscritos de sal e água,\n\nDe mar morto chorado,\n\nLágrimas de devotos.\n\nFiéis devotos.\n\nEntão, contarei a mais bela poesia aos mais sádicos homens.\n\nEsconder-lhes-ei a verdade, não a salvação.\n\nConquanto gracejem e se desmantelem\n\nEm mais profunda oração.", theme: "religião", book: "Sobre as cinzas de um cigarro" },
+            { title: "Homens sem rosto", author: "João de Luz", content: "Fiz esse poema deitado,\n\nPois sonhava em ser famoso\n\nConstruir castelos\n\nE me deitar com as mais belas mulheres\n\nSendo por isso sempre lembrado,\n\nMas nasci sem rosto\n\nO que faz de mim um arrogante\n\nMesmo que ninguém me veja.", theme: "identidade", book: "Sobre as cinzas de um cigarro" },
+            { title: "A nudez", author: "João de Luz", content: "O que choca na nudez\n\nÉ o que da nudez\n\nNão nos excita,\n\nConstrange-nos ou identifica.\n\nQue absurdo é esse?\n\nUma nudez que não é excitante?\n\nDe onde tirastes esses tais agravantes?", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "Sábado à noite", author: "João de Luz", content: "Queria ser chamado pras festas\n\nE não mais olhar pelas frestas\n\nO que os bons homens\n\nFazem com as mulheres\n\nPoderia eu participas das\n\nOrgias em minhas fantasias\n\nE quando amanhecesse\n\nEstaria de ressaca\n\nE a geladeira\n\nCheia de álcool\n\nEntão cantaria alto\n\nSobre a noite anterior\n\nE quantas bocetas eu descobri\n\nE que as mulheres faziam filas\n\nem busca de se deitar comigo.\n\nE não, não é um devaneio vazio,\n\nÉ um anseio de sábado à noite,\n\nUma luxúria banal,\n\nAnimal, pitoresca, inútil.\n\nQue nada se aproveita\n\nPara uma alma fresca.", theme: "desejo", book: "Sobre as cinzas de um cigarro" },
+            { title: "As garotas", author: "João de Luz", content: "A liberdade sussurra em meus ouvidos\n\nQue não há mais grilhões sobre meus calcanhares,\n\nCanto os meus pedidos\n\nE dispo-me de olhares.\n\nFlerto com o perigo\n\nMinha mente,\n\nMeu templo,\n\nMinhas escolhas.\n\nEu-feminismo-lírico", theme: "identidade", book: "Sobre as cinzas de um cigarro" },
+            { title: "E se as mulheres dominassem os papéis", author: "João de Luz", content: "E se as mulheres dominassem os papéis\n\nQuantos poemas melhores teríamos?\n\nOu se a poesia e o poema\n\nResolvessem não mais se atrapalhar\n\nE trabalhando juntos,\n\nQuantas mais histórias esplendidas para a literatura\n\nPoderíamos contar?", theme: "feminismo", book: "Sobre as cinzas de um cigarro" },
+            { title: "Sádico", author: "João de Luz", content: "Tédio,\n\nMeu querido tédio,\n\nQuantos mais homens\n\nPularão de prédios?", theme: "existência", book: "Sobre as cinzas de um cigarro" },
+            { title: "O corvo preto", author: "João de Luz", content: "Espero um corvo preto\n\nQue trará a noticia ao meu quarto\n\nDe que todo dia\n\nPara nós\n\nTem um jeito", theme: "esperança", book: "Sobre as cinzas de um cigarro" },
+            { title: "O amor pródigo", author: "João de Luz", content: "Vem,\n\nBate em minha porta\n\nChega sorridente\n\nDe mansinho\n\nComo quem não quer nada.\n\nDe nós dois, só carinho.\n\nSenta no sofá\n\nQue eu pego o violão e abro o vinho.\n\nE como o tempo passa no relógio,\n\nA gente se une\n\nComo um amor pródigo\n\nVoltando para casa.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "À última garota que amei", author: "João de Luz", content: "Lembro-me em miúdos\n\nDos detalhes de seu toque\n\nSobre minhas mãos\n\nQue com suas mãos\n\nSe encaixavam em paralelo\n\nE a meia luz\n\nSentados no chão\n\nEnquanto nos beijávamos\n\nSabendo que aquela era\n\nA nossa última vez.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "As gotas do chuveiro no banho", author: "João de Luz", content: "O chuveiro de minha casa\n\nPinga todos os dias no mesmo horário\n\nE enchem minha cabeça de gotas\n\nGeladas como o azul de seu vestido.\n\nE a lua, quase lua fosca,\n\nQue tinha ao seu lado uma estrela.\n\nE o chuveiro\n\nQue goteja\n\nGota a gota em meu coração\n\nAté que eu veja\n\nOnde pulsa a vida que já esfria\n\nSugada pelos teus lábios\n\nNuma lembrança feliz", theme: "sentimentos", book: "Sobre as cinzas de um cigarro" },
+            { title: "Cara a cara", author: "João de Luz", content: "Vem de frente\n\nQue se a mentira\n\nFor dita\n\nNão só será ouvida\n\nComo vista\n\n(pegar de quatro é fácil)", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "A maré", author: "João de Luz", content: "O mar é grande\n\nE amar é consequência\n\nFilhas das águas\n\nAs águas descem pelas pedras\n\nFormando poesia na caneta do poeta.\n\nO calor de uma alma feliz\n\nRefletido pelos raios de sol,\n\nDesenhando os traços de seu corpo.\n\nA ímpeta liberdade de uma mulher no mar\n\nVinda de águas leves,\n\nQue dá vida só busca um amor resiliente\n\nComo as correntezas de uma cachoeira\n\nMulher sereia\n\nNão cai em anzóis fáceis,\n\nNem se enrosca nas redes sujas de pescadores.\n\nAntes, seduz bons marinheiros,\n\nQue se entregam de alma e corpo\n\nA esse mar.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Orfismos", author: "João de Luz", content: "Para ela, faço as poesias mais baixas.\n\nPara mim, ela faz as rezas mais longas.\n\nUma santa.\n\nNosso amor em confessionário,\n\nDe perversões\n\nE crenças.\n\nDesflorescidos,\n\nSomos quase uma religião.\n\nTua florescência exuberante\n\nTeus lindos sóis e devaneios,\n\nA sós.\n\nEm leve e sensual discrepância\n\nE nos teus lugares, sem descaso,\n\nLambeando subi direto.\n\nSem a pressa de ler os teus riscos\n\nLuz, sóis e devaneios.\n\nSó nós.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Eu quem a viro do avesso", author: "João de Luz", content: "Far-te-ei poesia mais bela\n\nQuando beijares minha boca.\n\nDe outro modo, só rabiscos se formarão,\n\nPois o verso que lhe peço\n\nÉ muito maior que uma conjectura de poeta.\n\nÉ de praxe, prático.\n\nEntão toque seus lábios nos meus vagarosamente,\n\nEnquanto subo minha mão pela tua coxa\n\nLembrando-me de que é minha moça,\n\nE a caneta entrará de pressa no poema\n\nTão de pressa quanto o beijo,\n\nTão intensa quanto um verso,\n\nQuanto o fogo que me despertastes.", theme: "desejo", book: "Sobre as cinzas de um cigarro" },
+            { title: "O sexo", author: "João de Luz", content: "Quero foder com você\n\nDevagar como numa dança,\n\nArrancar teu gozo a força\n\nE com a leveza de um poeta,\n\nEscorrer sobre ti minhas mãos\n\nTerminando por enfiar meu dedo\n\nEm tua boceta rosa.\n\nEm prosa, feito livro,\n\nLendo os teus rabiscos\n\nE acariciando teu peito.\n\nJá quando escorreres como cachoeira\n\nLamberei minha língua na água\n\nE enfiarei minha espada o mais fundo\n\nNas tuas pernas trêmulas\n\nAté ouvir teus gritos mais perversos\n\nE suas fantasias no colo\n\nDo homem que te fode.\n\nTrova in cópula, 1610.", theme: "desejo", book: "Sobre as cinzas de um cigarro" },
+            { title: "O poeta é um homem", author: "João de Luz", content: "Que não se amedronta\n\nEm sujar-se no meio da luta.\n\nNão teme os maiores inimigos\n\nMuito menos as florestas ou\n\nOs campos desgramados,\n\nAntes, cordialmente,\n\nFaz de tudo para atravessar os castelos\n\nDas mais belas donzelas.", theme: "identidade", book: "Sobre as cinzas de um cigarro" },
+            { title: "Nas garras de Paris.", author: "João de Luz", content: "O mundo é tentador,\n\nUma bola azul que gira no ar.\n\nMais estranho que isso\n\nÉ só a cabeça de quem resolve amar.\n\nO que entendo é que as cidades desse mundo\n\nSão tão belas que me tentam a viajar,\n\nNos barquinhos de Veneza,\n\nA culinária da Tailândia\n\nOu qualquer paisagem que circule algum ar.\n\nNo entanto,\n\nNenhuma parece tão propensa a me agarrar\n\nQuanto à torre de Paris e seus bistrôs.\n\nNunca fui, mas desejo.\n\nO que seria de mim sem me aventurar em viver\n\nUm romance numa cidade tão shakespeariana?\n\nTomar um vinho envelhecido,\n\nSussurrando um pedido no ouvido de uma bela moça:\n\nQuer casar comigo?\n\nIria até Las Vegas e em seus cassinos me embriagar\n\nMas se na França me apaixonarei\n\nPorque não lá ficar?\n\nSe eu amo girassóis, mulheres e poesia, porém amo mais\n\nUm par de olhos azuis.\n\nAfirmo:\n\nSozinho nas garras desse mundo\n\nÉ estar num céu, mas sem Jesus.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Olhos de leite", author: "João de Luz", content: "O céu azul e os coqueiros\n\nContracenam com a garota do espelho.\n\nSua pele branca como a neve\n\ne os olhos submersos em óculos, quase mares\n\nSinalizam um jeito alegre pelos ares.\n\nSe as viagens são longas,\n\nSe a vida vem temperada,\n\nOu se o sono é leve\n\nA vida se faz poesia\n\nE do poeta vem a canção\n\nPara falar dessa garota\n\nQue roubou seu coração.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Óleo sobre ela", author: "João de Luz", content: "Se teus olhos são mar\n\nEu navego além das suas fronteiras,\n\nExpedito-me adiante de suas íris\n\nE avança as águas de sua visão.\n\nMas se teus olhos forem amar\n\nQue amem os meus olhos\n\nE vejam-me em versos e em poesias,\n\nQue me abracem com a magnitude de uma arte\n\nCom o calor de um aventureiro pelos caminhos das tintas.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Descansando em seu coração", author: "João de Luz", content: "E se teu coração corar meu rosto\n\nColorirei com as cores da aquarela\n\nUma pintura de óleo sobre tela\n\nPara que eu me lembre de como é bom\n\nO doce amor de poeta.", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "O casal no banco da praça", author: "João de Luz", content: "Dois risos,\n\nQuatro olhos,\n\nUm banco na praça\n\nE muito amor.\n\nO casal amador sentado em esplendor\n\nMexendo os dedos e os beijos dão calor.\n\nImaginam-se por toda a vida\n\nLado a lado\n\nAte a mais velha idade,\n\nComo o casal à esquerda\n\nNo banca da praça\n\nJuntos por toda a eternidade", theme: "amor", book: "Sobre as cinzas de um cigarro" },
+            { title: "Fetiche de poeta", author: "João de Luz", content: "Como escrever dos seus seios\n\nDe sua cintura ou coxas,\n\nQuando tua conversa frouxa\n\nGrudam meus olhos em seu rosto?", theme: "desejo", book: "Sobre as cinzas de um cigarro" },
+            { title: "Imaginação", author: "João de Luz", content: "Além da janela do meu\n\nQuarto,\n\nVejo o mundo.\n\nE além da janela do meu\n\nOlho,\n\nVejo ao fundo.\n\nO que além da janela do meu\n\nQuarto,\n\nSe esconde pelo mundo.", theme: "existência", book: "Sobre as cinzas de um cigarro" },
+            { title: "Poesia chata", author: "João de Luz", content: "No barco,\n\nFrestas\n\nDe um canto cantado.\n\nO fosco seca,\n\nO sapo grunhi,\n\nA sala fresca.\n\nAfoito, ansioso,\n\nEu cantando sobre o som do sapo.", theme: "sentimentos", book: "Sobre as cinzas de um cigarro" },
+            { title: "Garoto arteiro", author: "João de Luz", content: "Meu filho é um menino rebelde\n\nSubversivo. Pensa por si mesmo\n\nFaz cada verso.", theme: "criação", book: "Sobre as cinzas de um cigarro" },
+            { title: "O primeiro poeta", author: "João de Luz", content: "Ele foi o primeiro a fazer poesia\n\nQuando fez o mundo colorido.\n\nO homem,\n\nA natureza,\n\nA mulher\n\nOs animais.\n\nE, como se não bastasse,\n\nAinda disse: Haja luz!", theme: "criação", book: "Sobre as cinzas de um cigarro" },
+            { title: "A cegueira do poeta", author: "João de Luz", content: "Vejo que eu fiquei cego\n\nMeus olhos não funcionam mais\n\nNas águas, não vejo sereias.\n\nNo caminho, só vejo pedras.\n\nNos céus, não assisto os dragões.\n\nDas estrelas, as fadas sumiram.\n\nE na cidade\n\nSó enxergo multidões", theme: "sentimentos", book: "Sobre as cinzas de um cigarro" },
+            { title: "Aos escritores do amanhã", author: "João de Luz", content: "Aos novos poetas,\n\nRepito:\n\nNunca se diligenciem ao papel\n\nPara fazer poesia\n\nAntes,\n\nDeixem a harmonia de suas salas\n\nE saiam as ruas\n\nAmazelem-se no dia-a-dia\n\nComo um poeta faz poesia\n\nEscrevo para poesia sair de mim,\n\nPara esquentar o peito feito gim,\n\nPorquanto nada mais será assim\n\nSe eu fizer poesia.\n\nE, como um pequeno bebê,\n\nNão feito para você,\n\nSe apresenta a quem lê\n\nFazendo beleza a teu memorial.\n\nIrei te apresentar o que escrever,\n\nPara que suas dores possam morrer\n\nEm seus próprios casulos,\n\nMetamorfoseando para um novo homem nascer.\n\nCigarro", theme: "criação", book: "Sobre as cinzas de um cigarro" },
+            { title: "Fumo há quatorze anos", author: "João de Luz", content: "Fumo há quatorze anos\n\nEstou pronto para morrer.\n\nSinto na pele as mazelas\n\nObservo o mundo acontecer,\n\nDescortino as tristezas da traição\n\nTiros que furam coração,\n\nEsparramando sangue pelas mãos.\n\nNoto e anoto todas as aventuras dos homens\n\nE suas luxúrias com crianças\n\nPobres que adultos fumarão comigo\n\nO racismo sobe odor putrefato e nebuloso\n\nDos desprazeres da arrogância.\n\nQuanta ânsia de atrocidade.\n\nNegros que fumarão comigo.\n\nAnsiaria pela volta do salvador,\n\nMas ele se envergonharia dos homens\n\nQue labutam em seu favor.\n\nFiéis que não fumarão comigo,\n\nMas deveriam.\n\nJogo da janela, sem cautela,\n\nA cidadania que me vela\n\nE é consumida por políticos sujos de corrupção.\n\nUma cidade em decomposição.\n\nE sou eu quem esperarei\n\nNo hospital\n\nA fila pelo transplante de pulmão.\n\nE dessas dores que falo\n\nPassam todo dia na TV,\n\nLogo as escrevo no caderno\n\nPois me fazem perceber\n\nQue se fumo há catorze anos\n\nÉ tentando sobreviver.", theme: "sociedade", book: "Sobre as cinzas de um cigarro" },
+            { title: "Poesia póstuma: as flores", author: "João de Luz", content: "Dentro de uma caixa\n\nUma tulipa que chora\n\nNa calmaria de um memorial.\n\nUma dama-da-noite se aflora\n\nCom a mensagem episcopal.\n\nOs cheiros das rosas,\n\nOs choros,\n\nFlores humanas mais angustiadas\n\nMostram-me sonhos,\n\nSimples sonhos,\n\nPalpáveis como pétalas.\n\nE, embaixo de tanta flor,\n\nQue repousa calmamente morta\n\nPorém claramente bela e encantadora\n\nDeitada sobre um cadáver frio.\n\nLembram-me que aqui,\n\nLimpo e empacotado a vácuo,\n\nEmbaixo de vermos monstruosos\n\nSem os problemas terrenos,\n\nPosso descansar em paz.\n\n(Jaz um poeta)", theme: "morte", book: "Sobre as cinzas de um cigarro" },
+            { title: "A esperança da morte", author: "João de Luz", content: "Quando a morte vier ao meu encontro a beijarei no rosto,\n\nPois enquanto caminhei nas estradas ferrosas da vida\n\nEmbriagado, feliz e sorridente,\n\nEnquanto joguei pedra na cruz\n\nOu cortei orelhas de soldados,\n\nDela talvez eu não tenha me lembrado.\n\nEntão subirei ao monte e terei o corpo pisoteado\n\nAmassado, blasfemado sem poder controlar o mundo\n\nComo um messias.\n\nE a morte não me tirará dos mastros,\n\nNão me dará glória, nem me tornará astro.\n\nSerei esquecido e meu nome apagado,\n\nCorvos comerão minhas entranhas e cairei feliz do penhasco.\n\nHomem, simples homem humano.\n\nEnfim minha alma chegará ao céu e rogarei as misericórdias de Deus pelas\n profanações\n\nAgradecendo pela insignificante vida que tive,\n\nEntão serei eternamente feliz.\n\nE meu corpo decomposto servirá de alimento para vermes\n\nE vermes alimentarão peixes,\n\nE peixes alimentarão crianças,\n\nPequenas e inocentes crianças.\n\nSão essas que refarão o mundo.", theme: "morte", book: "Sobre as cinzas de um cigarro" }
+        ];
+
+        // --- LÓGICA DA APLICAÇÃO ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const POEMS_PER_PAGE = 9;
+            let filteredPoems = [];
+            let currentPoemIndex = 0;
+            let isLoading = false;
+            
+            const poemsGrid = document.getElementById('poems-grid');
+            const currentYearSpan = document.getElementById('current-year');
+            const penIcon = document.getElementById('pen-icon');
+            const loadingIndicator = document.getElementById('loading-indicator');
+
+            const searchInput = document.getElementById('search-input');
+            const wordIndex = document.getElementById('word-index');
+            
+            // Elementos do Modal de Leitura
+            const readModal = document.getElementById('poem-modal');
+            const readModalContent = document.getElementById('modal-content');
+            const readModalTitle = document.getElementById('modal-title');
+            const readModalBody = document.getElementById('modal-body');
+
+            const allCloseButtons = document.querySelectorAll('.close-modal-btn');
+
+            currentYearSpan.textContent = new Date().getFullYear();
+
+            // --- FUNÇÕES DE UI ---
+            const createSnippet = (content, length = 100) => {
+                if (content.length <= length) return content.replace(/\n/g, ' ');
+                return content.substring(0, length).replace(/\n/g, ' ').trim() + '...';
+            };
+
+            const displayPoems = (poemsToDisplay, reset = false) => {
+                if (reset) {
+                    poemsGrid.innerHTML = '';
+                    currentPoemIndex = 0;
+                }
+
+                const poemsToRender = poemsToDisplay.slice(currentPoemIndex, currentPoemIndex + POEMS_PER_PAGE);
+
+                poemsToRender.forEach((poem, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'poem-card bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-lg p-6 cursor-pointer transform hover:-translate-y-2 transition-transform duration-300 shadow-xl hover:shadow-2xl hover:border-white/10';
+                    card.dataset.index = index;
+                    
+                    card.innerHTML = `
+                        <h3 class="font-display text-2xl font-bold text-white mb-2">${poem.title}</h3>
+                        <p class="text-sm text-gray-400 mt-1 mb-4">por ${poem.author}</p>
+                        <div class="text-gray-300 italic max-h-56 overflow-hidden poem-content-scroll">${createSnippet(poem.content)}</div>
+                    `;
+                    poemsGrid.appendChild(card);
+                });
+
+                currentPoemIndex += POEMS_PER_PAGE;
+                loadingIndicator.classList.add('hidden');
+            };
+
+            const filterPoems = () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                filteredPoems = allPoems.filter(poem => {
+                    return poem.title.toLowerCase().includes(searchTerm) || 
+                           poem.author.toLowerCase().includes(searchTerm) || 
+                           poem.content.toLowerCase().includes(searchTerm);
+                });
+                displayPoems(filteredPoems, true);
+            };
+            
+            const openModal = (modal, content) => {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('modal-enter');
+                    content.classList.add('modal-enter-active');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeModal = (modal, content) => {
+                content.classList.remove('modal-enter-active');
+                content.classList.add('modal-leave-active');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    content.classList.remove('modal-leave-active');
+                    content.classList.add('modal-enter');
+                    document.body.style.overflow = '';
+                }, 300);
+            };
+            
+            const openReadModal = (index) => {
+                const poem = filteredPoems[index];
+                readModalTitle.textContent = poem.title;
+                readModalBody.textContent = poem.content;
+                openModal(readModal, readModalContent);
+            };
+
+            const handleScroll = () => {
+                const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+                if (scrollTop + clientHeight >= scrollHeight - 200 && !isLoading) {
+                    loadMorePoems();
+                }
+            };
+
+            const loadMorePoems = () => {
+                if (currentPoemIndex >= filteredPoems.length) {
+                    return;
+                }
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+
+                setTimeout(() => {
+                    displayPoems(filteredPoems);
+                    isLoading = false;
+                }, 500);
+            };
+
+            // --- EVENT LISTENERS ---
+            poemsGrid.addEventListener('click', e => {
+              const card = e.target.closest('.poem-card');
+              if (card) {
+                const index = Array.from(poemsGrid.children).indexOf(card);
+                openReadModal(index);
+              }
+            });
+
+            searchInput.addEventListener('input', filterPoems);
+            wordIndex.addEventListener('click', e => {
+                const wordBtn = e.target.closest('[data-word]');
+                if (wordBtn) {
+                    searchInput.value = wordBtn.dataset.word;
+                    filterPoems();
+                }
+            });
+            window.addEventListener('scroll', handleScroll);
+
+            allCloseButtons.forEach(btn => {
+                btn.addEventListener('click', () => closeModal(readModal, readModalContent));
+            });
+
+            readModal.addEventListener('click', e => e.target === readModal && closeModal(readModal, readModalContent));
+            
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !readModal.classList.contains('hidden')) {
+                    closeModal(readModal, readModalContent);
+                }
+            });
+            
+            // Lógica para rolagem com o mouse e ícone de caneta
+            document.body.addEventListener('mousemove', (e) => {
+                penIcon.classList.add('active');
+                penIcon.style.left = `${e.clientX}px`;
+                penIcon.style.top = `${e.clientY}px`;
+            });
+
+            document.body.addEventListener('mouseleave', () => {
+                penIcon.classList.remove('active');
+            });
+            
+            // --- INICIALIZAÇÃO ---
+            filteredPoems = [...allPoems];
+            displayPoems(filteredPoems);
+        });
+    </script>
+</body>
+</html>
